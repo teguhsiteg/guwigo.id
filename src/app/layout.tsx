@@ -1,5 +1,4 @@
-import type { Metadata } from "next";
-import { Newsreader, Plus_Jakarta_Sans } from "next/font/google";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
@@ -9,23 +8,26 @@ import { LanguageProvider } from "@/context/LanguageContext";
 import { AuthProvider } from "@/context/AuthContext";
 import { Toaster } from "sonner";
 import GlobalLoader from "@/components/GlobalLoader";
+import FirebaseAnalyticsInit from "@/components/FirebaseAnalyticsInit";
+import AdSenseFooterSlot from "@/components/features/AdSenseFooterSlot";
 
-const newsreader = Newsreader({
-  subsets: ["latin"],
-  style: ["normal", "italic"],
-  weight: ["400", "500", "600"],
-  variable: "--font-serif",
-});
-
-const plusJakartaSans = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-sans",
-});
+// Viewport: cegah auto-zoom pada input di mobile
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+};
 
 // Metadata SEO & Social Media Share (Open Graph)
 export const metadata: Metadata = {
   metadataBase: new URL("https://guwigo.com"),
+  alternates: {
+    canonical: "/",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
   title: {
     default: "PT Guwigo Teknologi Indonesia | Enterprise Software Solutions",
     template: "%s | PT Guwigo Teknologi Indonesia",
@@ -82,7 +84,7 @@ export default function RootLayout({
     <html lang="id">
       <head>
         <meta name="facebook-domain-verification" content="4y1otfhgq0nwyd56ro4pexr9xt0wv7" />
-        {/* === GOOGLE ADSENSE SCRIPT === */}
+        <meta name="google-adsense-account" content="ca-pub-1681916260628500" />
         <script
           async
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1681916260628500"
@@ -90,8 +92,9 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`${newsreader.variable} ${plusJakartaSans.variable} font-sans bg-[#FAF9F6] text-[#0F172A]`}
+        className="font-sans bg-[#F5F5F7] text-[#1D1D1F] antialiased"
       >
+        <FirebaseAnalyticsInit />
         <AuthProvider>
           <LanguageProvider>
             <CartProvider>
@@ -99,6 +102,7 @@ export default function RootLayout({
               <GlobalLoader>
                 <Navbar />
                 <main className="min-h-screen">{children}</main>
+                <AdSenseFooterSlot />
                 <Footer />
                 <LiveChatWidget />
                 <Toaster position="top-center" richColors />
